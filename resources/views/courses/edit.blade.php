@@ -1,23 +1,14 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Edit Course</title>
-</head>
-<body>
+@extends('layouts.app')
+
+@section('title', 'Edit Course')
+
+@section('content')
 
     <h1>Edit Course</h1>
 
-    @if ($errors->any())
-        <div style="color: red;">
-            <ul>
-                @foreach ($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-        </div>
-    @endif
+    @include('partials.errors')
 
-    <form action="{{ route('courses.update', $course->id) }}" method="POST">
+    <form action="{{ route('courses.update', $course) }}" method="POST">
         @csrf
         @method('PUT')
 
@@ -36,9 +27,7 @@
         <br><br>
 
         <label>Fee:</label><br>
-        <input type="number" name="fee" step="0.01"
-               value="{{ old('fee', $course->fee) }}" min="0" required>
-        <br><br>
+<input type="number" name="fee" step="0.01" value="{{ old('fee') }}" min="0" required>        <br><br>
 
         <label>Difficulty:</label><br>
         <select name="difficulty" required>
@@ -50,8 +39,8 @@
 
         <label>Status:</label><br>
         <select name="is_active" required>
-            <option value="1" {{ old('is_active', $course->is_active) == 1 ? 'selected' : '' }}>Active</option>
-            <option value="0" {{ old('is_active', $course->is_active) == 0 ? 'selected' : '' }}>Inactive</option>
+            <option value="1" {{ old('is_active', (int) $course->is_active) == 1 ? 'selected' : '' }}>Active</option>
+            <option value="0" {{ old('is_active', (int) $course->is_active) == 0 ? 'selected' : '' }}>Inactive</option>
         </select>
         <br><br>
 
@@ -60,7 +49,7 @@
 
     <br>
 
+    <a href="{{ route('courses.show', $course) }}">View Course</a> |
     <a href="{{ route('courses.index') }}">Back to Courses</a>
 
-</body>
-</html>
+@endsection

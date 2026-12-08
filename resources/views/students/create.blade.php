@@ -1,24 +1,14 @@
-```php
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Add Student</title>
-</head>
-<body>
+@extends('layouts.app')
+
+@section('title', 'Add Student')
+
+@section('content')
 
     <h1>Register New Student</h1>
 
     <a href="{{ route('students.index') }}">Back to Students</a>
 
-    @if ($errors->any())
-        <div style="color: red;">
-            <ul>
-                @foreach ($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-        </div>
-    @endif
+    @include('partials.errors')
 
     <form action="{{ route('students.store') }}" method="POST">
         @csrf
@@ -46,6 +36,4 @@
         <button type="submit">Save Student</button>
     </form>
 
-</body>
-</html>
-```
+@endsection

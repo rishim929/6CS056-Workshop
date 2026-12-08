@@ -1,26 +1,16 @@
-```php
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Edit Student</title>
-</head>
-<body>
+@extends('layouts.app')
+
+@section('title', 'Edit Student')
+
+@section('content')
 
     <h1>Edit Student Information</h1>
 
     <a href="{{ route('students.index') }}">Back to Students</a>
 
-    @if ($errors->any())
-        <div style="color: red;">
-            <ul>
-                @foreach ($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-        </div>
-    @endif
+    @include('partials.errors')
 
-    <form action="{{ route('students.update', $student->id) }}" method="POST">
+    <form action="{{ route('students.update', $student) }}" method="POST">
         @csrf
         @method('PUT')
 
@@ -45,12 +35,10 @@
 
         <label>Date of Birth:</label>
         <input type="date" name="date_of_birth"
-               value="{{ old('date_of_birth', $student->date_of_birth) }}">
+               value="{{ old('date_of_birth', $student->date_of_birth?->format('Y-m-d')) }}">
         <br><br>
 
         <button type="submit">Update Student</button>
     </form>
 
-</body>
-</html>
-```
+@endsection

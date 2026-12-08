@@ -2,8 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreStudentRequest;
+use App\Http\Requests\UpdateStudentRequest;
 use App\Models\Student;
-use Illuminate\Http\Request;
 
 class StudentController extends Controller
 {
@@ -22,20 +23,19 @@ class StudentController extends Controller
     }
 
     // Store new student
-    public function store(Request $request)
+    public function store(StoreStudentRequest $request)
     {
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'email' => 'required|email|unique:students,email',
-            'phone' => 'nullable|string|max:20',
-            'address' => 'nullable|string',
-            'date_of_birth' => 'nullable|date',
-        ]);
+        $student = Student::create($request->validated());
 
-        Student::create($validated);
+        return redirect()
+            ->route('students.index')
+            ->with('success', "Student {$student->name} created successfully!");
+    }
 
-        return redirect()->route('students.index')
-            ->with('success', 'Student created successfully.');
+    // Show a single student
+    public function show(Student $student)
+    {
+        return view('students.show', compact('student'));
     }
 
     // Show edit form
@@ -45,20 +45,13 @@ class StudentController extends Controller
     }
 
     // Update student
-    public function update(Request $request, Student $student)
+    public function update(UpdateStudentRequest $request, Student $student)
     {
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'email' => 'required|email|unique:students,email,' . $student->id,
-            'phone' => 'nullable|string|max:20',
-            'address' => 'nullable|string',
-            'date_of_birth' => 'nullable|date',
-        ]);
+        $student->update($request->validated());
 
-        $student->update($validated);
-
-        return redirect()->route('students.index')
-            ->with('success', 'Student updated successfully.');
+        return redirect()
+            ->route('students.show', $student)
+            ->with('success', 'Student updated successfully!');
     }
 
     // Delete student
@@ -66,7 +59,8 @@ class StudentController extends Controller
     {
         $student->delete();
 
-        return redirect()->route('students.index')
-            ->with('success', 'Student deleted successfully.');
+        return redirect()
+            ->route('students.index')
+            ->with('success', 'Student deleted successfully!');
     }
 }

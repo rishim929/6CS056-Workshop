@@ -1,17 +1,10 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Course Management</title>
-</head>
-<body>
+@extends('layouts.app')
+
+@section('title', 'Course Management')
+
+@section('content')
 
     <h1>Course Management</h1>
-
-    @if(session('success'))
-        <p style="color: green;">
-            {{ session('success') }}
-        </p>
-    @endif
 
     <a href="{{ route('courses.create') }}">Add New Course</a>
 
@@ -38,20 +31,24 @@
                     <td>{{ $course->name }}</td>
                     <td>{{ $course->description }}</td>
                     <td>{{ $course->duration }}</td>
-                    <td>{{ $course->fee }}</td>
+                    <td>{{ number_format((float) $course->fee, 2) }}</td>
                     <td>{{ $course->difficulty }}</td>
                     <td>{{ $course->is_active ? 'Active' : 'Inactive' }}</td>
 
                     <td>
-                        <a href="{{ route('courses.edit', $course->id) }}">Edit</a>
+                        <a href="{{ route('courses.show', $course) }}">View</a> |
+                        <a href="{{ route('courses.edit', $course) }}">Edit</a>
 
-                        <form action="{{ route('courses.destroy', $course->id) }}"
+                        <form action="{{ route('courses.destroy', $course) }}"
                               method="POST"
                               style="display:inline;">
                             @csrf
                             @method('DELETE')
 
-                            <button type="submit">Delete</button>
+                            <button type="submit"
+                                    onclick="return confirm('Are you sure you want to delete this course?')">
+                                Delete
+                            </button>
                         </form>
                     </td>
                 </tr>
@@ -67,5 +64,4 @@
 
     {{ $courses->links() }}
 
-</body>
-</html>
+@endsection
