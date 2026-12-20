@@ -1,52 +1,64 @@
 <?php
 
 use App\Models\Course;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
 
 test('courses page displays successfully', function () {
-    $response = $this->get(route('courses.index'));
+    $user = User::factory()->create();
+
+    $response = $this->actingAs($user)
+        ->get(route('courses.index'));
 
     $response->assertStatus(200);
 });
 
 test('course can be created', function () {
-    $response = $this->post(route('courses.store'), [
-        'name' => 'Test Course',
-        'description' => 'Testing course creation',
-        'duration' => 12,
-        'fee' => 15000,
-        'difficulty' => 'Medium',
-        'is_active' => 1,
-    ]);
+    $user = User::factory()->create();
+
+    $response = $this->actingAs($user)
+        ->post(route('courses.store'), [
+            'name' => 'Test Course',
+            'description' => 'Testing course creation',
+            'duration' => 12,
+            'fee' => 15000,
+            'difficulty' => 'Medium',
+            'is_active' => 1,
+        ]);
 
     $response->assertRedirect(route('courses.index'));
 
     $this->assertDatabaseHas('courses', [
         'name' => 'Test Course',
+        'user_id' => $user->id,
     ]);
 });
 
 test('course details can be viewed', function () {
-    $course = Course::factory()->create();
+    $user = User::factory()->create();
+    $course = Course::factory()->for($user)->create();
 
-    $response = $this->get(route('courses.show', $course));
+    $response = $this->actingAs($user)
+        ->get(route('courses.show', $course));
 
     $response->assertStatus(200);
 });
 
 test('course can be updated', function () {
-    $course = Course::factory()->create();
+    $user = User::factory()->create();
+    $course = Course::factory()->for($user)->create();
 
-    $response = $this->put(route('courses.update', $course), [
-        'name' => 'Updated Course',
-        'description' => 'Updated description',
-        'duration' => 16,
-        'fee' => 20000,
-        'difficulty' => 'Hard',
-        'is_active' => 1,
-    ]);
+    $response = $this->actingAs($user)
+        ->put(route('courses.update', $course), [
+            'name' => 'Updated Course',
+            'description' => 'Updated description',
+            'duration' => 16,
+            'fee' => 20000,
+            'difficulty' => 'Hard',
+            'is_active' => 1,
+        ]);
 
     $response->assertRedirect(route('courses.show', $course));
 
@@ -57,9 +69,11 @@ test('course can be updated', function () {
 });
 
 test('course can be deleted', function () {
-    $course = Course::factory()->create();
+    $user = User::factory()->create();
+    $course = Course::factory()->for($user)->create();
 
-    $response = $this->delete(route('courses.destroy', $course));
+    $response = $this->actingAs($user)
+        ->delete(route('courses.destroy', $course));
 
     $response->assertRedirect(route('courses.index'));
 

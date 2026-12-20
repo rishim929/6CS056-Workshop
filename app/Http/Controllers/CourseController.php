@@ -6,6 +6,7 @@ use App\Http\Requests\StoreCourseRequest;
 use App\Http\Requests\UpdateCourseRequest;
 use App\Models\Course;
 use App\Models\User;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 
@@ -19,10 +20,34 @@ class CourseController extends Controller
         if ($user->role === 'admin') {
             $courses = Course::latest()->paginate(10);
         } else {
-            $courses = $user->courses()->latest()->paginate(10);
+            $courses = Course::where('user_id', $user->id)
+                ->latest()
+                ->paginate(10);
         }
 
         return view('courses.index', compact('courses'));
+    }
+
+    // Course Search Method
+    public function search(Request $request)
+    {
+        /** @var User $user */
+        $user = Auth::user();
+
+        $search = $request->query('search', '');
+
+        if ($user->role === 'admin') {
+            $query = Course::query();
+        } else {
+            $query = Course::where('user_id', $user->id);
+        }
+
+        $courses = $query
+            ->where('name', 'like', '%' . $search . '%')
+            ->latest()
+            ->get();
+
+        return response()->json($courses);
     }
 
     public function create()
