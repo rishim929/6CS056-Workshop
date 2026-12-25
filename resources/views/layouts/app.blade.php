@@ -1,36 +1,27 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>@yield('title', 'Training Institute')</title>
+
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body>
 
-<nav>
-    @auth
-        <a href="{{ route('students.index') }}">Students</a> |
-        <a href="{{ route('courses.index') }}">Courses</a> |
+<body class="min-h-screen flex flex-col bg-gray-100">
 
-        <form method="POST" action="{{ route('logout') }}" style="display: inline;">
-            @csrf
-            <button type="submit">Logout</button>
-        </form>
-    @endauth
+    @include('components.navbar')
 
-    @guest
-        <a href="{{ route('login') }}">Login</a> |
-        <a href="{{ route('register') }}">Register</a>
-    @endguest
-</nav>
+    <main class="flex-1 w-full max-w-7xl mx-auto px-4 py-8 sm:px-6 lg:px-8">
 
-    <hr>
+@include('components.alert')
 
-    @if(session('success'))
-        <p style="color: green;">
-            {{ session('success') }}
-        </p>
-    @endif
+        @yield('content')
 
-    @yield('content')
+    </main>
+
+    @include('components.footer')
 
 </body>
 </html>

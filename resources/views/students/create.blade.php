@@ -4,36 +4,67 @@
 
 @section('content')
 
-    <h1>Register New Student</h1>
+<div class="mx-auto max-w-2xl rounded-xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
 
-    <a href="{{ route('students.index') }}">Back to Students</a>
+    <h1 class="mb-6 text-2xl font-bold text-gray-800">
+        Register New Student
+    </h1>
 
     @include('partials.errors')
 
     <form action="{{ route('students.store') }}" method="POST">
         @csrf
 
-        <label>Name:</label>
-        <input type="text" name="name" value="{{ old('name') }}" required>
-        <br><br>
+        <x-form-input
+            name="name"
+            label="Name"
+            :required="true"
+        />
 
-        <label>Email:</label>
-        <input type="email" name="email" value="{{ old('email') }}" required>
-        <br><br>
+        <x-form-input
+            name="email"
+            label="Email"
+            type="email"
+            :required="true"
+        />
 
-        <label>Phone:</label>
-        <input type="text" name="phone" value="{{ old('phone') }}">
-        <br><br>
+        <x-form-input
+            name="phone"
+            label="Phone"
+        />
 
-        <label>Address:</label>
-        <textarea name="address">{{ old('address') }}</textarea>
-        <br><br>
+        <x-form-textarea
+            name="address"
+            label="Address"
+            rows="4"
+        />
 
-        <label>Date of Birth:</label>
-        <input type="date" name="date_of_birth" value="{{ old('date_of_birth') }}">
-        <br><br>
+        <x-form-input
+            name="date_of_birth"
+            label="Date of Birth"
+            type="date"
+        />
 
-        <button type="submit">Save Student</button>
+        <div class="mt-6 flex flex-col gap-3 sm:flex-row">
+
+            <button
+                type="submit"
+                class="rounded-lg bg-blue-600 px-5 py-2 font-semibold text-white hover:bg-blue-700 transition cursor-pointer"
+            >
+                Save Student
+            </button>
+
+            <a
+                href="{{ route('students.index') }}"
+                class="rounded-lg bg-gray-200 px-5 py-2 text-center font-semibold text-gray-700 hover:bg-gray-300 transition"
+            >
+                Back to Students
+            </a>
+
+        </div>
+
     </form>
+
+</div>
 
 @endsection
