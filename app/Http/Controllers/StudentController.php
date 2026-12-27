@@ -54,11 +54,12 @@ class StudentController extends Controller
 
         // Return JSON response
         return response()->json([
-            'students' => $students,
-            'current_page' => $page,
-            'last_page' => $lastPage,
-        ]);
-    }
+    'students' => $students,
+    'current_page' => $page,
+    'last_page' => $lastPage,
+    'total' => $totalStudents,
+]);
+   }
 
     // Show create form
     public function create()

@@ -55,9 +55,6 @@
             </thead>
 
             <tbody id="student-table-body" class="divide-y divide-gray-200">
-
-                {{-- Students will be loaded using Fetch API --}}
-
             </tbody>
 
         </table>
@@ -66,30 +63,36 @@
 
     {{-- Pagination Controls --}}
     <div id="student-pagination"
-         class="mt-6 flex flex-wrap items-center justify-center gap-4">
+         class="mt-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
 
-        <button
-            type="button"
-            id="student-previous"
-            disabled
-            class="rounded-lg bg-gray-200 px-4 py-2 font-medium text-gray-700 transition hover:bg-gray-300 disabled:cursor-not-allowed disabled:opacity-50"
-        >
-            Previous
-        </button>
+        <p id="student-results-info"
+           class="text-sm text-gray-600">
+        </p>
 
-        <span id="student-page"
-              class="text-sm font-medium text-gray-600">
-            Page 1
-        </span>
+        <div class="flex items-center justify-center">
+            <button
+                type="button"
+                id="student-previous"
+                disabled
+                aria-label="Previous page"
+                class="rounded-l-lg border border-gray-300 bg-white px-4 py-2 text-gray-600 hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+                &#10094;
+            </button>
 
-        <button
-            type="button"
-            id="student-next"
-            disabled
-            class="rounded-lg bg-blue-600 px-4 py-2 font-medium text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
-        >
-            Next
-        </button>
+            <div id="student-page-numbers" class="flex">
+            </div>
+
+            <button
+                type="button"
+                id="student-next"
+                disabled
+                aria-label="Next page"
+                class="rounded-r-lg border border-gray-300 bg-white px-4 py-2 text-gray-600 hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+                &#10095;
+            </button>
+        </div>
 
     </div>
 
@@ -98,6 +101,7 @@
         // Pagination state
         let currentStudentPage = 1;
         let lastStudentPage = 1;
+        let totalStudentResults = 0;
         let studentController = null;
         let studentSearchTimeout;
 
@@ -177,11 +181,9 @@
 
                 currentStudentPage = data.current_page;
                 lastStudentPage = data.last_page;
+                totalStudentResults = data.total ?? 0;
 
-                updateStudentPagination(
-                    currentStudentPage,
-                    lastStudentPage
-                );
+                updateStudentPagination();
 
             } catch (error) {
 
@@ -221,7 +223,9 @@
                 studentTableRows += `
                     <tr class="border-b border-gray-200 transition hover:bg-gray-50">
 
-                        <td class="px-4 py-3">${escapeStudentHtml(student.id)}</td>
+                        <td class="px-4 py-3">
+                            ${escapeStudentHtml(student.id)}
+                        </td>
 
                         <td class="px-4 py-3 font-medium text-gray-900">
                             ${escapeStudentHtml(student.name)}
@@ -245,18 +249,18 @@
 
                         <td class="whitespace-nowrap px-4 py-3">
 
-                            <a href="/students/${student.id}"
+                            <a href="{{ url('/students') }}/${student.id}"
                                class="font-medium text-blue-600 hover:text-blue-800">
                                 View
                             </a>
 
-                            <a href="/students/${student.id}/edit"
+                            <a href="{{ url('/students') }}/${student.id}/edit"
                                class="ml-2 font-medium text-indigo-600 hover:text-indigo-800">
                                 Edit
                             </a>
 
                             <form
-                                action="/students/${student.id}"
+                                action="{{ url('/students') }}/${student.id}"
                                 method="POST"
                                 class="ml-2 inline-block"
                                 onsubmit="return confirm('Are you sure you want to delete this student?')"
@@ -289,8 +293,8 @@
             return studentTableRows;
         }
 
-        // Update pagination controls
-        function updateStudentPagination(currentStudentPage, lastStudentPage) {
+        // Update numbered pagination
+        function updateStudentPagination() {
 
             const previousButton =
                 document.querySelector('#student-previous');
@@ -298,14 +302,64 @@
             const nextButton =
                 document.querySelector('#student-next');
 
-            const pageLabel =
-                document.querySelector('#student-page');
+            const pageNumbers =
+                document.querySelector('#student-page-numbers');
+
+            const resultsInfo =
+                document.querySelector('#student-results-info');
 
             previousButton.disabled = currentStudentPage === 1;
 
             nextButton.disabled = currentStudentPage === lastStudentPage;
 
-            pageLabel.textContent = `Page ${currentStudentPage}`;
+            const perPage = 10;
+
+            const firstResult = totalStudentResults === 0
+                ? 0
+                : ((currentStudentPage - 1) * perPage) + 1;
+
+            const lastResult = Math.min(
+                currentStudentPage * perPage,
+                totalStudentResults
+            );
+
+            resultsInfo.textContent =
+                `Showing ${firstResult} to ${lastResult} of ${totalStudentResults} results`;
+
+            let pageButtons = '';
+
+            for (let page = 1; page <= lastStudentPage; page++) {
+
+                const activeClass = page === currentStudentPage
+                    ? 'bg-blue-100 text-blue-700 font-semibold'
+                    : 'bg-white text-gray-700 hover:bg-gray-100';
+
+                pageButtons += `
+                    <button
+                        type="button"
+                        data-page="${page}"
+                        class="border-y border-gray-300 px-4 py-2 ${activeClass}"
+                    >
+                        ${page}
+                    </button>
+                `;
+            }
+
+            pageNumbers.innerHTML = pageButtons;
+
+            pageNumbers.querySelectorAll('button').forEach(button => {
+
+                button.addEventListener('click', function () {
+
+                    const selectedPage = Number(this.dataset.page);
+
+                    if (selectedPage !== currentStudentPage) {
+                        loadStudents(selectedPage);
+                    }
+
+                });
+
+            });
         }
 
         // Load first page when the page opens
@@ -320,6 +374,7 @@
                 if (currentStudentPage < lastStudentPage) {
                     loadStudents(currentStudentPage + 1);
                 }
+
             });
 
         // Previous button
@@ -329,6 +384,7 @@
                 if (currentStudentPage > 1) {
                     loadStudents(currentStudentPage - 1);
                 }
+
             });
 
         // Debounced student search
@@ -345,3 +401,4 @@
     </script>
 
 @endsection
+             
